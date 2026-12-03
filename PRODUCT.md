@@ -8,12 +8,12 @@ web
 
 ## Users
 
-- **Primary (demo):** professors, judges, and visitors at the graduation project presentation and exhibition. They stand in front of the rig or watch on a large monitor/projector for a few minutes and need to see one wafer go from scan to verdict to process feedback without explanation from the screen.
-- **Secondary (team):** the project team operating the rig. They place defects on the acrylic wafer by hand (board marker), run scans, record ground truth, and compare detection against what they see.
+- **Primary:** engineers and first-time viewers who need to see one wafer go from scan to verdict to process feedback without extra explanation.
+- **Secondary (team):** the project team operating the rig. They prepare defect samples on the acrylic wafer, run scans, record ground truth, and compare detection against what they see.
 
 ## Product Purpose
 
-Wafer Defect XAI inspects a physical 270 mm wafer model end to end: a 3-axis gantry moves a camera over 44 dies, the photos are stitched into one wafer map, defects are detected per die, a trained classifier judges the wafer-level defect pattern (Donut, Edge-Ring, Random, ...), and the system explains the judgement (XAI), infers likely process causes, and proposes actions. Success in a demo means one button press produces a verdict, its reasons, and a recommended action that a visitor can follow.
+Wafer Defect XAI inspects a physical 270 mm wafer model end to end: a 3-axis gantry moves a camera over 44 dies, the photos are stitched into one wafer map, defects are detected per die, a trained classifier judges the wafer-level defect pattern (Donut, Edge-Ring, Random, ...), and the system explains the judgement (XAI), infers likely process causes, and proposes actions. Success means one button press produces a verdict, its reasons, and a recommended action that a visitor can follow.
 
 ## Positioning
 
@@ -42,17 +42,13 @@ Fully automatic from photo to process feedback: scan → stitch → detect → c
 
 - Real scans of the acrylic wafer under `captures/scans/` (clean reference wafer 20261116_145919, particle validation scan 20261116_144640 with recorded ground truth).
 - Public-dataset metrics (WM-811K) in `models/report_metrics.json` and `reports/metrics/`. These are public-data numbers, not accuracy on the real wafer; the UI must not present them as real-wafer accuracy.
-- Defects on the demo wafer are placed by the team (stickers, board marker). The UI and copy must not label them as staged, scenario, or demo samples, and must not invent accuracy, customers, or deployment claims.
-
-## Judging Context
-
-At the graduation review the main judging lens is extensibility: how the idea scales from this model-scale evaluation to real fab use, and the future expansion plan presented. The UI should look like a credible industrial inspection tool rather than show off detailed functions.
+- The UI and copy must not invent accuracy, customers, or deployment claims.
 
 ## Product Principles
 
 1. One action, whole story: a single scan press should carry the visitor from capture to verdict to action without navigation.
 2. Show the reasoning: every verdict sits next to the evidence that produced it.
-3. Honest numbers: show what was measured on this wafer; never dress public-dataset or demo figures as real performance.
+3. Honest numbers: show what was measured on this wafer; never dress public-dataset figures as real performance.
 4. The wafer is the hero: real photos of the wafer lead; charts support them.
 5. Operator controls stay out of the way: gantry and validation tools are available but folded until needed.
 
