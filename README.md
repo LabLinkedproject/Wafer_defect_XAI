@@ -50,6 +50,16 @@
 
 ## 시스템 흐름
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-flow-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-flow-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-flow-dark.svg">
+  <img src="docs/images/panel-flow-light.svg" width="100%" alt="시스템 흐름 다섯 단계와 현장 개념. 촬영·합성(영상 보정, 좌표 정합), 결함 검출 규칙 기반(die-to-die 검사), 패턴 분류 CNN 파라미터 47,352개(ADC), 근거 검토(결함 리뷰), 원인 추론 원인 후보 14가지(근본 원인 분석).">
+</picture>
+
+<details>
+<summary>텍스트로 보기</summary>
+
 맨 위 루프 도면의 순서대로 처리합니다. 현장 계기(모터·카메라)는 선 없는 원, 보드 안의 처리는 가로선이 있는 원, 화면은 네모 안의 원으로 그렸습니다.
 
 | 단계 | 방법 | 반도체 검사에서 대응하는 개념 |
@@ -59,6 +69,8 @@
 | 패턴 분류 | 직접 설계한 소형 CNN **WaferNet** (파라미터 47,352개, ONNX 191 KB), WM-811K·MixedWM38 학습, 8개 패턴 | ADC, 웨이퍼 맵 분석 |
 | 근거 검토 | 결함 좌표로 고리 각도·선 길이를 측정해, 근거 없는 모델 라벨은 이유와 함께 기각 | 결함 리뷰 |
 | 원인 추론 | 원인 후보 14가지의 확률 계산, 불확실성을 가장 많이 줄이는 점검 항목부터 제시 | 근본 원인 분석(RCA) |
+
+</details>
 
 ## 목표 설계
 
@@ -193,6 +205,16 @@
 
 ## 결과 (모형 웨이퍼 실측)
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-results-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-results-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-results-dark.svg">
+  <img src="docs/images/panel-results-light.svg" width="100%" alt="시험 성적서. 결함 다이 검출률 187/193 96.9 %, 정상 다이 판정률 317/334 94.9 %, 결함 종류 일치율 181/187 96.8 %, 패턴 판정 15/16 93.8 %(추가 라벨 허용). 조건: 개발 스캔 기준, 실제 공정 웨이퍼 정확도 아님.">
+</picture>
+
+<details>
+<summary>텍스트로 보기</summary>
+
 | 항목 | 값 |
 |---|---|
 | 결함 다이 검출률 (capture rate) | 96.9 % |
@@ -202,6 +224,8 @@
 
 사람이 기록한 정답과 비교한 값입니다. 패턴은 정답 외 라벨이 더 붙은 경우도 맞음으로 셉니다.
 검출 기준을 조정할 때 쓴 촬영이 포함되어 있어 독립 시험 결과가 아니며, 실제 공정 웨이퍼의 정확도가 아닙니다.
+
+</details>
 
 ## 한계와 실제 라인 적용 과제
 
@@ -216,7 +240,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-roadmap-compact-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/images/panel-roadmap-compact-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-roadmap-dark.svg">
-  <img src="docs/images/panel-roadmap-light.svg" width="100%" alt="현업 적용 방향(미구현 제안). 1 실제 검사 결과 파일(좌표·크기·종류)로 입력 교체, 기존 판정과 병행 비교. 2 원인 우도를 설비 기록·정비 이력·과거 웨이퍼 유사도로 재추정. 3 근거가 어긋난 웨이퍼만 리뷰, 결함 몰린 구역 우선 샘플링. 4 승인 범위 안의 공정 보정.">
+  <img src="docs/images/panel-roadmap-light.svg" width="100%" alt="로드맵(미구현). 현재 루프 M→CAM→MAP→DET→CNN→XAI→RCA→HMI에서 점선으로 갈라지는 계획: 결과 파일을 분류 단계로 입력(패턴 일치율), 리뷰 최소화와 샘플링(놓친 결함·리뷰 시간), 현장 이력으로 원인 우도 재추정(원인 1순위 적중률), 승인 범위 공정 보정(재발률).">
 </picture>
 
 <details>
@@ -224,9 +248,9 @@
 
 모형 검증 다음으로 제안하는 적용 순서입니다. 아직 구현하지 않았고, 단계마다 기존 방식과 병행해 비교한 뒤 넘어갑니다.
 
-1. **실제 검사 결과로 입력 교체** — 모형 촬영 대신 검사 장비가 내는 결함 결과 파일(좌표·크기·종류)을 받는다. 다이별 결함과 좌표를 받는 지점이 검출과 분리돼 있어, 패턴·근거·원인 단계를 재사용하는 것을 목표로 한다. *검증: 기존 판정과 병행해 패턴 일치율 비교*
-2. **원인 확률을 현장 이력으로** — 지금의 원인 우도는 전문가 추정값이다. 설비 기록(FDC)·정비 이력과 반복 패턴을 대조하고, 원인이 확인된 과거 웨이퍼와의 유사도로 우도를 다시 추정한다. *검증: 원인 1순위 적중률, 필요한 확인 질문 수*
-3. **리뷰 최소화와 샘플링** — 근거가 맞는 웨이퍼는 리뷰 없이 넘기고, 근거가 어긋나거나 애매한 웨이퍼만 엔지니어에게 보낸다. 결함이 몰리는 구역을 리뷰·재검사 샘플에 우선 반영한다. *검증: 놓친 결함, 리뷰 건수와 시간*
+1. **실제 검사 결과로 입력 교체** — 모형 촬영 대신 검사 장비가 내는 결함 결과 파일(좌표·크기·종류)을 분류 단계에 바로 넣는다. 다이별 결함과 좌표를 받는 지점이 검출과 분리돼 있어, 패턴·근거·원인 단계를 재사용하는 것을 목표로 한다. *검증: 기존 판정과 병행해 패턴 일치율 비교*
+2. **리뷰 최소화와 샘플링** — 근거가 맞는 웨이퍼는 리뷰 없이 넘기고, 근거가 어긋나거나 애매한 웨이퍼만 엔지니어에게 보낸다. 결함이 몰리는 구역을 리뷰·재검사 샘플에 우선 반영한다. *검증: 놓친 결함, 리뷰 건수와 시간*
+3. **원인 확률을 현장 이력으로** — 지금의 원인 우도는 전문가 추정값이다. 설비 기록(FDC)·정비 이력과 반복 패턴을 대조하고, 원인이 확인된 과거 웨이퍼와의 유사도로 우도를 다시 추정한다. *검증: 원인 1순위 적중률, 필요한 확인 질문 수*
 4. **승인 범위의 공정 보정** — 판정과 원인을 수치로 넘겨 다음 로트의 레시피를 미세 조정하는 폐루프로 넓힌다. 사람이 승인한 범위 안에서만 움직인다. *검증: 보정 전후 같은 패턴의 재발률*
 
 </details>
