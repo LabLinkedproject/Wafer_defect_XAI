@@ -1,8 +1,15 @@
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/loop-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/loop-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/loop-dark.svg">
+  <img src="docs/images/loop-light.svg" width="100%" alt="계장 루프 도면 형식으로 그린 처리 흐름. 현장(모터 3개·축 2개, USB 카메라) → 보드(Orange Pi 5: 맵 합성, 기준 다이 비교 검출, CNN 패턴 분류, 좌표 근거 검토, 베이즈 원인 추론) → 화면(대시보드). 레드라인 개정 D: 격자 간격을 갠트리 이동량 기준으로 바꿔 분석 불가 스캔 4개 → 0개.">
+</picture>
+
 # Wafer Defect XAI
 
 **결함을 찾는 데서 멈추지 않고, 왜 그렇게 판정했는지와 어느 공정을 먼저 점검할지까지 답하는 웨이퍼 검사 시스템**
 
-직접 구성한 스캔 장치로 결함을 모사한 Ø270 mm 웨이퍼를 촬영하고, 검출 → 분류 → 근거 → 원인 추론을 한 흐름으로 잇습니다.
+직접 구성한 스캔 장치로 결함을 넣은 Ø270 mm 모형 웨이퍼를 촬영하고, 검출 → 분류 → 근거 → 원인 추론을 한 흐름으로 잇습니다.
 
 ![결함 위치가 표시된 웨이퍼 맵과 다이별 양불 판정](docs/images/result-maps.jpg)
 
@@ -20,15 +27,7 @@
 
 ## 시스템 흐름
 
-```mermaid
-flowchart LR
-    A[자동 촬영<br/>다이 44곳] --> B[영상 보정<br/>맵 합성]
-    B --> C[결함 검출<br/>die-to-die]
-    C --> D[패턴 분류<br/>CNN]
-    D --> E[근거 검토<br/>좌표 계산]
-    E --> F[원인 추론<br/>베이즈]
-    F --> G[점검·조치 제안]
-```
+맨 위 루프 도면의 순서대로 처리합니다. 현장 계기(모터·카메라)는 선 없는 원, 보드 안의 처리는 가로선이 있는 원, 화면은 네모 안의 원으로 그렸습니다.
 
 | 단계 | 방법 | 반도체 검사에서 대응하는 개념 |
 |---|---|---|
@@ -119,7 +118,7 @@ flowchart LR
 
 ![하드웨어 구성도](docs/images/hardware.jpg)
 
-## 결과 (모사 웨이퍼 실측)
+## 결과 (모형 웨이퍼 실측)
 
 | 항목 | 값 |
 |---|---|
@@ -133,7 +132,7 @@ flowchart LR
 
 ## 한계와 실제 라인 적용 과제
 
-- 다루는 결함은 mm 크기의 모사 결함입니다. 실제 공정의 미세 결함 검사는 광학계와 알고리즘 요구가 다릅니다.
+- 다루는 결함은 모형 위에 만든 mm 크기의 결함입니다. 실제 공정의 미세 결함 검사는 광학계와 알고리즘 요구가 다릅니다.
 - 원인 추론의 가능도는 전문가 추정값이며, 현장 이력으로 다시 추정해야 합니다.
 - 대부분의 다이가 같은 오염이면 불량 위치를 특정하지 못하고 재검사로 넘깁니다.
 - 설비 데이터(FDC) 연동과 공정 보정(APC)은 구현하지 않았습니다.
