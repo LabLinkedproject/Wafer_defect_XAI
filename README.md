@@ -25,6 +25,29 @@
 | 장치 | Orange Pi 5, USB 카메라, 링 조명, 스텝모터 3개로 구동하는 X·Y 갠트리 |
 | 기술 | Python, OpenCV, NumPy, Flask, PyTorch(학습), ONNX(추론), JavaScript |
 
+## 제안
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-proposal-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-proposal-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-proposal-dark.svg">
+  <img src="docs/images/panel-proposal-light.svg" width="100%" alt="제안: 결함 좌표에서 시작 → 학습 모델이 8가지 패턴 후보 점수 → 결함 좌표로 근거 재검토, 근거 없는 라벨 기각 → 원인 후보를 확률로 정렬하고 불확실성을 가장 줄이는 확인 항목부터 제시. 확정은 엔지니어가 기록.">
+</picture>
+
+<details>
+<summary>텍스트로 보기</summary>
+
+검사 결과가 '불량'에서 끝나면, 원인 공정을 좁히는 일은 엔지니어의 해석에 남습니다. 이 시스템은 판정마다 근거를 붙이고, 무엇을 먼저 확인할지까지 제시합니다.
+
+1. **결함 좌표에서 시작** — 결함의 위치·크기·종류를 받는다. 지금은 직접 만든 장치가 다이 비교로 만든다.
+2. **패턴 후보** — 학습 모델이 웨이퍼 맵의 8가지 패턴 점수를 낸다. 점수는 판정이 아니라 후보다.
+3. **근거로 재검토** — 결함 좌표로 고리 각도·선 길이를 다시 재서, 근거가 없는 라벨은 이유와 함께 뺀다.
+4. **점검 순서 제시** — 원인 후보를 확률로 정렬하고, 불확실성을 가장 많이 줄이는 확인 항목부터 묻는다.
+
+엔지니어를 대신하지 않습니다. 판정 근거와 점검 순서를 내놓고, 확정은 사람이 기록합니다.
+
+</details>
+
 ## 시스템 흐름
 
 맨 위 루프 도면의 순서대로 처리합니다. 현장 계기(모터·카메라)는 선 없는 원, 보드 안의 처리는 가로선이 있는 원, 화면은 네모 안의 원으로 그렸습니다.
@@ -36,6 +59,29 @@
 | 패턴 분류 | 직접 설계한 소형 CNN **WaferNet** (파라미터 47,352개, ONNX 191 KB), WM-811K·MixedWM38 학습, 8개 패턴 | ADC, 웨이퍼 맵 분석 |
 | 근거 검토 | 결함 좌표로 고리 각도·선 길이를 측정해, 근거 없는 모델 라벨은 이유와 함께 기각 | 결함 리뷰 |
 | 원인 추론 | 원인 후보 14가지의 확률 계산, 불확실성을 가장 많이 줄이는 점검 항목부터 제시 | 근본 원인 분석(RCA) |
+
+## 목표 설계
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-targets-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-targets-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-targets-dark.svg">
+  <img src="docs/images/panel-targets-light.svg" width="100%" alt="설계 목표 네 가지. 01 자동 검사 장비(달성, 한계: 위치 센서 없음). 02 결함 검출과 분류(달성, 결함 다이 96.9 %, 종류 96.8 %, 개발 스캔). 03 패턴과 공정 원인 분석(부분, 패턴 15/16, 원인 확률은 전문가 추정 우도). 04 통합 검사 프로그램(달성, 실제 장비 연동 없음).">
+</picture>
+
+<details>
+<summary>텍스트로 보기</summary>
+
+| 목표 | 확인한 범위 | 한계 |
+|---|---|---|
+| 01 자동 검사 장비 | 모터 3개·축 2개 갠트리가 다이 44곳에 멈춰 촬영, 원점 확인 전 스캔 차단 (달성) | 위치 센서 없음, 반복 정밀도 미측정 |
+| 02 결함 검출과 분류 | 기준 다이 비교 검출, 결함 다이 96.9 % · 종류 96.8 % (개발 스캔, 달성) | 전면 오염은 위치 대신 재검사로만 |
+| 03 패턴과 공정 원인 분석 | 패턴 점수를 좌표 근거로 재검토, 원인 후보 14가지 확률 정렬, 패턴 15/16 (개발 스캔, 부분) | 원인 확률은 전문가 추정 우도 기반 |
+| 04 통합 검사 프로그램 | 보드 한 대에서 촬영~대시보드, 서버 자동 실행, 노트북 전용 창 (달성) | 실제 검사 장비 데이터 연동 없음 |
+
+수치는 검출 기준을 조정할 때 쓴 같은 모형 웨이퍼 스캔으로 잰 값이며, 실제 공정 웨이퍼 정확도가 아닙니다.
+
+</details>
 
 ## 문제 해결 사례
 
@@ -108,6 +154,16 @@
 
 ## 원인 공정을 추론하는 근거
 
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-causes-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-causes-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-causes-dark.svg">
+  <img src="docs/images/panel-causes-light.svg" width="100%" alt="결함 분포와 원인 공정의 관계(개념도). 중심 대칭 공정 → Donut·Center(가스 유량 불균일, 플라즈마 밀도 편차). 접촉 공정 → Scratch·Local(CMP 패드·슬러리 오염, 이송 암 접촉). 가장자리 공정 → Edge-Ring·Edge-Loc(EBR 불량, 에지 그립 접촉). 결함 종류가 두 번째 단서.">
+</picture>
+
+<details>
+<summary>텍스트로 보기</summary>
+
 결함 분포에는 장비가 작동하는 방식이 남는다는 점을 이용합니다.
 
 | 작동 방식 | 남기 쉬운 패턴 | 원인 후보 예 |
@@ -118,6 +174,8 @@
 
 결함 종류(Stain · Particle · Scratch)를 두 번째 단서로 씁니다.
 영상만으로 구별하기 어려운 후보는 설비 로그 확인 항목(예: MFC 유량 기록)을 묻고, 답에 따라 확률을 다시 계산합니다.
+
+</details>
 
 ## 판정 근거 예시
 
@@ -151,6 +209,46 @@
 - 원인 추론의 가능도는 전문가 추정값이며, 현장 이력으로 다시 추정해야 합니다.
 - 대부분의 다이가 같은 오염이면 불량 위치를 특정하지 못하고 재검사로 넘깁니다.
 - 설비 데이터(FDC) 연동과 공정 보정(APC)은 구현하지 않았습니다.
+
+## 로드맵
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-roadmap-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-roadmap-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-roadmap-dark.svg">
+  <img src="docs/images/panel-roadmap-light.svg" width="100%" alt="현업 적용 방향(미구현 제안). 1 실제 검사 결과 파일(좌표·크기·종류)로 입력 교체, 기존 판정과 병행 비교. 2 원인 우도를 설비 기록·정비 이력·과거 웨이퍼 유사도로 재추정. 3 근거가 어긋난 웨이퍼만 리뷰, 결함 몰린 구역 우선 샘플링. 4 승인 범위 안의 공정 보정.">
+</picture>
+
+<details>
+<summary>텍스트로 보기</summary>
+
+모형 검증 다음으로 제안하는 적용 순서입니다. 아직 구현하지 않았고, 단계마다 기존 방식과 병행해 비교한 뒤 넘어갑니다.
+
+1. **실제 검사 결과로 입력 교체** — 모형 촬영 대신 검사 장비가 내는 결함 결과 파일(좌표·크기·종류)을 받는다. 다이별 결함과 좌표를 받는 지점이 검출과 분리돼 있어, 패턴·근거·원인 단계를 재사용하는 것을 목표로 한다. *검증: 기존 판정과 병행해 패턴 일치율 비교*
+2. **원인 확률을 현장 이력으로** — 지금의 원인 우도는 전문가 추정값이다. 설비 기록(FDC)·정비 이력과 반복 패턴을 대조하고, 원인이 확인된 과거 웨이퍼와의 유사도로 우도를 다시 추정한다. *검증: 원인 1순위 적중률, 필요한 확인 질문 수*
+3. **리뷰 최소화와 샘플링** — 근거가 맞는 웨이퍼는 리뷰 없이 넘기고, 근거가 어긋나거나 애매한 웨이퍼만 엔지니어에게 보낸다. 결함이 몰리는 구역을 리뷰·재검사 샘플에 우선 반영한다. *검증: 놓친 결함, 리뷰 건수와 시간*
+4. **승인 범위의 공정 보정** — 판정과 원인을 수치로 넘겨 다음 로트의 레시피를 미세 조정하는 폐루프로 넓힌다. 사람이 승인한 범위 안에서만 움직인다. *검증: 보정 전후 같은 패턴의 재발률*
+
+</details>
+
+## 설계 원칙
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-perspective-compact-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-perspective-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-perspective-dark.svg">
+  <img src="docs/images/panel-perspective-light.svg" width="100%" alt="설계 관점 네 가지. 판정에는 근거를(배치 근거와 기각 이유를 함께 남김). 확률은 가설의 비중(원인 29 %는 확정값이 아님). 애매하면 사람에게(재검사, 엔지니어 판정을 학습 라벨 후보로). 수치에는 조건을(개발 스캔·공개 데이터·실제 정확도를 섞지 않음).">
+</picture>
+
+<details>
+<summary>텍스트로 보기</summary>
+
+- **판정에는 근거를** — 패턴 라벨마다 왜 그렇게 봤는지(배치 근거), 왜 뺐는지(기각 이유)를 함께 남긴다. 모델 점수만으로는 판정하지 않는다.
+- **확률은 가설의 비중** — 원인 1순위 29 %는 확정값이 아니라, 지금 증거로 계산한 가설의 비중이다. 영상만으로 구별이 어려우면 설비 기록을 묻는다.
+- **애매하면 사람에게** — 애매한 다이는 재검사로 넘기고, 엔지니어의 확정 판정은 기록해 다음 학습 라벨 후보로 남긴다.
+- **수치에는 조건을** — 개발에 쓴 같은 스캔으로 잰 값, 공개 데이터 시험값, 실제 공정 정확도를 섞어 말하지 않는다.
+
+</details>
 
 ## English summary
 
